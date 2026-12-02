@@ -4,6 +4,59 @@
     box-sizing: border-box;
 }
 
+/* Student progress */
+[hidden] { display: none !important; }
+.student-tabs { display: flex; gap: 8px; border-bottom: 1px solid #dfe3eb; margin: 28px 0 24px; }
+.student-tabs button { font: inherit; padding: 13px 22px; background: transparent; border: 0; border-bottom: 3px solid transparent; cursor: pointer; color: #647083; }
+.student-tabs button[aria-selected="true"] { color: #2456a6; border-bottom-color: #2456a6; font-weight: 700; }
+.student-progress { margin-bottom: 32px; }
+.progress-overview { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.progress-overview h2 { font-size: 23px; margin-bottom: 8px; }
+#progress-total { color: #40516a; }
+#progress-meter { display: block; width: 100%; height: 12px; margin: 16px 0; accent-color: #238056; }
+.progress-note { color: #596578; font-size: 14px; line-height: 1.6; margin: 12px 0; }
+.progress-search { display: block; margin-top: 20px; font-size: 14px; color: #40516a; }
+.student-progress input { display: block; width: 100%; font: inherit; background: #fff; padding: 10px 12px; border: 1px solid #cbd2de; border-radius: 8px; margin-top: 6px; min-width: 0; }
+.progress-message { min-height: 24px; margin: 12px 0; color: #236742; font-size: 14px; overflow-wrap: anywhere; }
+.progress-error { color: #a52c2c; padding: 12px; background: #fff0ef; border-radius: 8px; }
+.progress-subject { margin: 10px 0; background: #fff; border: 1px solid #dfe3eb; border-radius: 12px; overflow: hidden; }
+.progress-subject-heading { padding: 17px 18px; cursor: pointer; font-weight: 700; line-height: 1.5; }
+.progress-subject-heading > span:first-child { overflow-wrap: anywhere; }
+.progress-count { display: inline-block; font-size: 12px; font-weight: 400; color: #526179; background: #edf2f8; padding: 3px 9px; border-radius: 12px; margin-left: 12px; }
+.progress-subject-body { padding: 0 18px 18px; }
+.progress-labs { list-style: none; }
+.progress-lab { display: flex; align-items: center; gap: 13px; padding: 12px 0; border-top: 1px solid #edf0f5; }
+.progress-toggle { width: 42px; height: 42px; flex-shrink: 0; border: 1px solid; border-radius: 10px; font-size: 23px; font-weight: 700; cursor: pointer; }
+.is-complete { background: #e8f7ed; color: #18763f; border-color: #bae2c8; }
+.is-incomplete { background: #fff0ef; color: #b13636; border-color: #f0c5c1; }
+.progress-lab-info { flex: 1; min-width: 0; }
+.progress-lab-info strong { display: block; font-size: 14px; }
+.progress-lab-info span, .progress-lab-info small { display: block; font-size: 12px; color: #596578; margin-top: 4px; }
+.progress-lab-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.progress-button { font: inherit; font-size: 13px; border: 1px solid #b9c9e6; border-radius: 8px; color: #2456a6; background: #eef4ff; padding: 9px 12px; cursor: pointer; }
+.progress-muted { background: #f8f9fb; color: #526179; border-color: #dfe3eb; }
+.progress-danger { color: #a33232; border-color: #ebcccc; background: #fff7f6; }
+.progress-button:hover { filter: brightness(.96); }
+.student-progress button:disabled, .student-progress input:disabled { opacity: .6; cursor: wait; }
+.student-progress :focus-visible, .student-tabs :focus-visible { outline: 3px solid #79a8ef; outline-offset: 3px; }
+.progress-add-labs { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 16px 0 10px; }
+.progress-add-labs label { flex: 1; min-width: 180px; font-size: 13px; color: #40516a; }
+.progress-add-labs button { min-height: 41px; }
+.progress-catalog { margin-top: 28px; padding: 18px; border: 1px solid #dfe3eb; border-radius: 12px; background: #fff; }
+.progress-catalog > summary { cursor: pointer; font-weight: 700; }
+.progress-catalog-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #edf0f5; font-size: 14px; }
+.progress-catalog-row > span { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 600px) {
+    .progress-lab { flex-wrap: wrap; }
+    .progress-lab-actions { width: 100%; padding-left: 55px; }
+    .progress-catalog-row { align-items: flex-start; flex-direction: column; }
+    .progress-catalog-row .progress-lab-actions { padding-left: 0; }
+    .progress-add-labs button { width: 100%; }
+    .progress-count { margin-left: 5px; }
+    .progress-subject-heading { padding: 14px 12px; }
+    .progress-subject-body { padding: 0 12px 14px; }
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
     background: #f5f6fa;

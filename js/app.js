@@ -1868,6 +1868,8 @@ if (paymentButton) {
 
                 paymentInput.value = "";
 
+                document.dispatchEvent(new CustomEvent("studycash:refresh-student"));
+
 
                 alert(
                     `Оплата ${formatMoney(amount)} успешно добавлена.`
@@ -1905,6 +1907,7 @@ if (studentWorksList) {
 
     function showStudentLoadError(error) {
         console.error("Ошибка загрузки страницы студента:", error);
+        document.dispatchEvent(new CustomEvent("studycash:student-load-error", {detail: error}));
         studentWorksList.textContent =
             "Не удалось загрузить данные студента. " +
             (error.message || "Проверь подключение к интернету и обнови страницу.");
@@ -2300,7 +2303,9 @@ if (studentWorksList) {
                         const {error} = await db
                             .from("works")
                             .delete()
-                            .eq("id", work.id);
+                            .eq("id", work.id)
+                            .select("id")
+                            .single();
 
                         if (error) {
                             throw error;
@@ -2336,6 +2341,10 @@ if (studentWorksList) {
             });
         }
 
+        document.dispatchEvent(new CustomEvent("studycash:student-loaded", {
+            detail: {student: student}
+        }));
+
     }
 
     // ========================================
@@ -2343,4 +2352,8 @@ if (studentWorksList) {
     // ====================================
 
     renderStudentPage().catch(showStudentLoadError);
+
+    document.addEventListener("studycash:refresh-student", function () {
+        renderStudentPage().catch(showStudentLoadError);
+    });
 }

@@ -14,7 +14,7 @@
 
     <link
             rel="stylesheet"
-            href="css/style.css"
+            href="css/style.css?v=20261202"
     >
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 
@@ -260,6 +260,42 @@
 
 
 
+            <div class="student-tabs" role="tablist" aria-label="Данные студента">
+                <button type="button" id="progress-tab" role="tab" data-student-tab
+                        aria-selected="true" aria-controls="student-progress-panel">Прогресс</button>
+                <button type="button" id="history-tab" role="tab" data-student-tab
+                        aria-selected="false" aria-controls="student-history-panel">История</button>
+            </div>
+
+            <section id="student-progress-panel" class="student-progress" role="tabpanel" aria-labelledby="progress-tab">
+                <div class="progress-overview">
+                    <div>
+                        <h2>Учебный прогресс</h2>
+                        <p id="progress-total">Загрузка...</p>
+                    </div>
+                    <button type="button" id="progress-refresh" class="progress-button">Обновить</button>
+                </div>
+                <progress id="progress-meter" max="100" value="0" aria-label="Общий процент выполнения">0%</progress>
+                <p class="progress-note">Галочки не меняют начисления и долг. Оплата учитывается общей суммой по студенту, без распределения по лабораторным.</p>
+                <label class="progress-search" for="progress-search">Поиск по предметам
+                    <input type="search" id="progress-search" placeholder="Название предмета">
+                </label>
+                <p id="progress-message" class="progress-message" role="status" aria-live="polite"></p>
+                <div id="progress-subjects"><p class="progress-note">Загрузка предметов...</p></div>
+                <details class="progress-catalog">
+                    <summary>Общий справочник предметов</summary>
+                    <p class="progress-note">Изменения названий видны у всех студентов. Можно удалить только предмет без назначений и истории работ.</p>
+                    <form id="progress-new-subject" class="progress-add-labs">
+                        <label for="progress-subject-name">Новый предмет
+                            <input id="progress-subject-name" type="text" maxlength="120" required placeholder="Название предмета">
+                        </label>
+                        <button type="submit" class="progress-button">+ Добавить предмет</button>
+                    </form>
+                    <div id="progress-catalog-list"></div>
+                </details>
+            </section>
+
+            <section id="student-history-panel" role="tabpanel" aria-labelledby="history-tab" hidden>
             <!-- Список работ -->
 
             <div class="works-section">
@@ -285,6 +321,8 @@
                 </div>
 
             </div>
+
+            </section>
 
 
         </div>
@@ -314,7 +352,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/app.js?v=20261024-2"></script>
+<script src="js/progress.js?v=20261202"></script>
+<script src="js/app.js?v=20261202"></script>
 
 </body>
 
