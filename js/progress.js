@@ -60,6 +60,12 @@
     }
 
     function describeError(error) {
+        if (error.code === "PGRST204" || error.code === "42703") {
+            return "Для удаления предмета только у этого студента выполни 20261202_hide_student_subject.sql в Supabase SQL Editor.";
+        }
+        if (error.code === "23503" || error.message?.includes("Предмет используется в истории")) {
+            return "Предмет используется студентами. Чтобы убрать его только у текущего студента, нажми «Убрать у этого студента» в карточке предмета. Из общего справочника можно удалить только неиспользуемый предмет.";
+        }
         if (["42P01", "PGRST205", "PGRST202"].includes(error.code)) {
             return "Прогресс пока не подключён к базе. Выполни миграцию 20261202_student_progress.sql в Supabase SQL Editor. История работ доступна во вкладке «История».";
         }
@@ -92,6 +98,7 @@
 
     const list = document.getElementById("progress-subjects");
     const search = document.getElementById("progress-search");
+    const showHidden = document.getElementById("progress-show-hidden");
     const message = document.getElementById("progress-message");
     const catalogList = document.getElementById("progress-catalog-list");
     let student = null;
@@ -161,20 +168,22 @@
     }
 
     async function assign(subjectId) {
-        return checked(db.from("student_subjects").upsert({student_id: student.id, subject_id: subjectId}, {
+        return checked(db.from("student_subjects").upsert({student_id: student.id, subject_id: subjectId, hidden: false}, {
             onConflict: "student_id,subject_id"
         }).select().single());
     }
 
     function render() {
-        const totals = summarize(labs);
+        const hiddenIds = new Set(assignments.filter(item => item.hidden).map(item => String(item.subject_id)));
+        const totals = summarize(labs.filter(lab => !hiddenIds.has(String(lab.subject_id))));
         document.getElementById("progress-total").textContent =
             `${totals.percent}% · ${totals.completed} из ${totals.total} выполнено`;
         const meter = document.getElementById("progress-meter");
         meter.value = totals.percent;
         meter.textContent = `${totals.percent}%`;
         list.replaceChildren();
-        const filtered = subjects.filter(subject => subject.name.toLocaleLowerCase("ru").includes(search.value.trim().toLocaleLowerCase("ru")));
+        const filtered = subjects.filter(subject => (showHidden.checked || !hiddenIds.has(String(subject.id))) &&
+            subject.name.toLocaleLowerCase("ru").includes(search.value.trim().toLocaleLowerCase("ru")));
         if (!filtered.length) list.appendChild(node("p", "progress-note", "Предметы не найдены. Можно добавить новый в справочнике ниже."));
         for (const subject of filtered) renderSubject(subject);
         renderCatalog();
@@ -192,10 +201,13 @@
         });
         const summary = node("summary", "progress-subject-heading");
         summary.append(node("span", "", subject.name), node("span", "progress-count",
-            totals.total ? `${totals.completed} из ${totals.total}` : assignment ? "Нет лабораторных" : "Не начат"));
+            assignment?.hidden ? "Убран у студента" : totals.total ? `${totals.completed} из ${totals.total}` : assignment ? "Нет лабораторных" : "Не начат"));
         card.appendChild(summary);
         const body = node("div", "progress-subject-body");
-        if (!assignment) {
+        if (assignment?.hidden) {
+            body.append(node("p", "progress-note", "Предмет убран только у этого студента. Его лабораторные сохранены и не входят в процент выполнения."),
+                button("Вернуть предмет", () => mutate(() => assign(subject.id))));
+        } else if (!assignment) {
             body.append(node("p", "progress-note", "Предмет пока не назначен этому студенту."),
                 button("+ Настроить предмет", () => mutate(async () => {
                     await assign(subject.id);
@@ -232,10 +244,13 @@
                 });
             });
             body.appendChild(form);
-            if (!subjectLabs.length) body.appendChild(button("Убрать назначение", () => mutate(() => checked(
-                db.from("student_subjects").delete().eq("id", assignment.id).select().single()
-            )), "progress-button progress-muted"));
         }
+        if (!assignment?.hidden) body.appendChild(button("Убрать у этого студента", () => {
+            if (!confirm(`Убрать «${subject.name}» только у студента «${student.name}»? У остальных студентов предмет останется. История и суммы сохранятся.`)) return;
+            mutate(() => checked(db.from("student_subjects").upsert({
+                student_id: student.id, subject_id: subject.id, hidden: true
+            }, {onConflict: "student_id,subject_id"}).select().single()));
+        }, "progress-button progress-danger"));
         card.appendChild(body);
         list.appendChild(card);
     }
@@ -286,7 +301,7 @@
                 if (!name.trim() || name.trim().length > 120) { tell("Название должно содержать от 1 до 120 символов.", true); return; }
                 mutate(() => checked(db.rpc("study_rename_subject", {target_id: subject.id, new_name: name.trim()})));
             }, "progress-button progress-muted"));
-            actions.appendChild(button("Удалить", () => {
+            actions.appendChild(button("Удалить у всех", () => {
                 if (!confirm(`Удалить «${subject.name}» из общего справочника? Можно удалить только неиспользуемый предмет.`)) return;
                 mutate(() => checked(db.from("subjects").delete().eq("id", subject.id).select().single()));
             }, "progress-button progress-danger"));
@@ -309,6 +324,7 @@
         });
     });
     search.addEventListener("input", render);
+    showHidden.addEventListener("change", render);
     document.getElementById("progress-refresh").addEventListener("click", () => {
         document.dispatchEvent(new CustomEvent("studycash:refresh-student"));
     });

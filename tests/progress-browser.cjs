@@ -13,10 +13,11 @@ async function main() {
         page.on("pageerror", error => errors.push(error.message));
         await page.addInitScript(() => {
             const data = window.testData = {
-                students: [{id: 1, name: "Первый"}],
+                students: [{id: 1, name: "Первый"}, {id: 2, name: "Второй"}],
                 subjects: [{id: 1, name: "Базы данных", aliases: []}, {id: 2, name: "Экология", aliases: []}],
-                student_subjects: [{id: 1, student_id: 1, subject_id: 1}],
-                student_labs: [{id: 1, student_subject_id: 1, number: 4, manual_completed: null, hidden: false}],
+                student_subjects: [{id: 1, student_id: 1, subject_id: 1, hidden: false}, {id: 2, student_id: 2, subject_id: 1, hidden: false}],
+                student_labs: [{id: 1, student_subject_id: 1, number: 4, manual_completed: null, hidden: false},
+                    {id: 2, student_subject_id: 2, number: 1, manual_completed: true, hidden: false}],
                 works: [{id: 1, student_id: 1, subject: "Базы данных", work_type: "Лабораторная работа", work_number: "4.1", hours: 1, minutes: 0, total_minutes: 60, price: 500}],
                 payments: [{id: 1, student_id: 1, amount: 100}]
             };
@@ -110,6 +111,23 @@ async function main() {
         await page.getByRole("button", {name: "+ Добавить предмет", exact: true}).click();
         await page.waitForFunction(() => document.querySelectorAll(".progress-subject").length === 3);
         page.on("dialog", dialog => dialog.accept());
+        await dbCard.getByRole("button", {name: "Убрать у этого студента", exact: true}).click();
+        await page.waitForFunction(() => document.querySelectorAll(".progress-subject").length === 2);
+        assert.equal(await dbCard.count(), 0);
+        assert.match(await page.locator("#progress-total").textContent(), /^0%/);
+        assert.equal(await page.locator("#student-total-money").textContent(), "500,00 ₽");
+        assert.equal(await page.evaluate(() => window.testData.student_subjects.find(item => item.student_id === 2).hidden), false);
+        await page.evaluate(() => document.dispatchEvent(new CustomEvent("studycash:student-loaded", {detail: {student: {id: 2, name: "Второй"}}})));
+        await page.waitForFunction(() => document.getElementById("progress-total").textContent.includes("100%"));
+        assert.equal(await dbCard.count(), 1, "subject remains on other student's page");
+        await page.evaluate(() => document.dispatchEvent(new CustomEvent("studycash:student-loaded", {detail: {student: {id: 1, name: "Первый"}}})));
+        await page.waitForFunction(() => document.querySelectorAll(".progress-subject").length === 2);
+        await page.locator("#progress-show-hidden").check();
+        assert.equal(await dbCard.count(), 1);
+        if (!(await dbCard.evaluate(card => card.open))) await dbCard.locator("summary").click();
+        await dbCard.getByRole("button", {name: "Вернуть предмет", exact: true}).click();
+        await page.waitForFunction(() => !window.testData.student_subjects.find(item => item.student_id === 1 && item.subject_id === 1).hidden);
+        await page.locator("#progress-show-hidden").uncheck();
         await page.locator(".progress-lab").filter({hasText: "Лабораторная №3"}).first().getByRole("button", {name: "Убрать", exact: true}).click();
         await page.waitForFunction(() => document.getElementById("progress-message").textContent === "Сохранено.");
         await page.screenshot({path: path.join(os.tmpdir(), "studycash-progress-desktop.png"), fullPage: true});

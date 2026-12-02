@@ -16,6 +16,8 @@
 #progress-meter { display: block; width: 100%; height: 12px; margin: 16px 0; accent-color: #238056; }
 .progress-note { color: #596578; font-size: 14px; line-height: 1.6; margin: 12px 0; }
 .progress-search { display: block; margin-top: 20px; font-size: 14px; color: #40516a; }
+.progress-hidden-filter { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 14px; color: #40516a; }
+.student-progress .progress-hidden-filter input { width: auto; margin: 0; }
 .student-progress input { display: block; width: 100%; font: inherit; background: #fff; padding: 10px 12px; border: 1px solid #cbd2de; border-radius: 8px; margin-top: 6px; min-width: 0; }
 .progress-message { min-height: 24px; margin: 12px 0; color: #236742; font-size: 14px; overflow-wrap: anywhere; }
 .progress-error { color: #a52c2c; padding: 12px; background: #fff0ef; border-radius: 8px; }

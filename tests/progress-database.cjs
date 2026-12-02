@@ -29,6 +29,9 @@ async function main() {
     `);
     const before = await rows("select * from works order by id");
     await db.exec(fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261202_student_progress.sql"), "utf8"));
+    const hideMigration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261202_hide_student_subject.sql"), "utf8");
+    await db.exec(hideMigration);
+    await db.exec(hideMigration);
     assert.deepEqual(await rows("select * from works order by id"), before, "migration preserves history");
     assert.equal((await lab(1, 4)).history_count, 2);
     assert.equal((await lab(1, 4)).completed, true);
@@ -78,6 +81,16 @@ async function main() {
     await db.exec("update works set work_number='7.2' where work_number='6'");
     assert.equal((await lab(1, 6)).completed, false);
     assert.equal((await lab(1, 7)).completed, true, "history number update reconciles both labs");
+    const worksBeforeHide = await rows("select * from works order by id");
+    const paymentsBeforeHide = await rows("select * from payments order by id");
+    await rows("update student_subjects set hidden=true where student_id=1 and subject_id=$1", [subjectId]);
+    assert.equal((await rows("select hidden from student_subjects where student_id=2 and subject_id=$1", [subjectId]))[0].hidden, false, "hiding a subject never affects another student");
+    assert.deepEqual(await rows("select * from works order by id"), worksBeforeHide);
+    assert.deepEqual(await rows("select * from payments order by id"), paymentsBeforeHide);
+    await db.exec("insert into works(student_id, subject, work_type, work_number) values (1,'Системы баз данных','Лабораторная работа','9')");
+    assert.equal((await rows("select hidden from student_subjects where student_id=1 and subject_id=$1", [subjectId]))[0].hidden, true, "history updates preserve the student's choice");
+    await rows("update student_subjects set hidden=false where student_id=1 and subject_id=$1", [subjectId]);
+    assert.equal((await lab(1, 9)).completed, true, "restoring subject retains the labs");
     await db.exec("grant select on works, students to anon; set role anon;");
     assert.equal((await lab(1, 7)).completed, true, "view works with anonymous RLS role");
     await db.exec("reset role");
